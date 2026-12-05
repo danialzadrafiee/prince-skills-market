@@ -21,6 +21,16 @@ A Claude Code plugin marketplace with one plugin, `prince-modes`: Prince's conve
 
 The rules of whatever is on are sent to Claude with your next message, and again only when something changes or after a compaction. Settings are saved in `~/.claude/prince-modes.json`.
 
+**Slash commands** (same as the panel buttons, work mid-turn too):
+
+| Command | Does |
+|---|---|
+| `/prince` | Show current settings and the commands |
+| `/prince-normal` `/prince-dev` `/prince-psy` `/prince-machia` | Switch mode |
+| `/prince-tame [on\|off]` | Toggle Tame |
+| `/prince-detail [short\|normal\|full]` | Set Detail (no argument steps to the next) |
+| `/prince-creative [a-lot\|normal\|literal]` | Set Creative (no argument steps to the next) |
+
 Each mode is also a skill you can call directly: `/prince-modes:developer`, `/prince-modes:psychiatrist`, `/prince-modes:machiavelli`, `/prince-modes:tamed`.
 
 ## Install

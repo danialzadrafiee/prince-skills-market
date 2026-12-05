@@ -75,6 +75,75 @@ function styleText(s: ModeSettings): string {
 }
 
 
+// Changes settings and saves them: the panel buttons and the slash commands both come here.
+async function applySettings($: EngineInterface, patch: Partial<ModeSettings>): Promise<ModeSettings> {
+  const updated = { ...(await read($, settings)), ...patch } as ModeSettings
+  await update($, settings, () => updated)
+  await saveSettings($, updated)
+  return updated
+}
+
+const statusLine = (s: ModeSettings) =>
+  `Mode: ${PERSONA_LABEL[s.persona]} · Detail: ${DETAIL_LABEL[s.detail]} · Creative: ${CREATIVITY_LABEL[s.creativity]} · Tame: ${s.tamed}`
+
+const nextOf = <T extends string>(values: T[], current: T): T => values[(values.indexOf(current) + 1) % values.length] ?? values[0]!
+
+// Typed words a command accepts, mapped to the stored value.
+const DETAIL_WORDS: Record<string, Detail> = { short: 'brief', brief: 'brief', normal: 'normal', full: 'full' }
+const CREATIVE_WORDS: Record<string, Creativity> = { 'a-lot': 'high', alot: 'high', 'a lot': 'high', high: 'high', normal: 'normal', literal: 'off', off: 'off' }
+
+type Command = {
+  name: string
+  description: string
+  argumentHint?: string
+  run: (args: string, s: ModeSettings) => Partial<ModeSettings> | string
+}
+
+const COMMANDS: Command[] = [
+  { name: 'prince-normal', description: 'Mode: Normal (no extra rules)', run: () => ({ persona: 'normal' }) },
+  { name: 'prince-dev', description: 'Mode: Dev', run: () => ({ persona: 'developer' }) },
+  { name: 'prince-psy', description: 'Mode: Psy', run: () => ({ persona: 'psychiatrist' }) },
+  { name: 'prince-machia', description: 'Mode: Machia', run: () => ({ persona: 'machiavelli' }) },
+  {
+    name: 'prince-tame',
+    description: 'Tame on/off (no argument flips it)',
+    argumentHint: '[on|off]',
+    run: (args, s) => {
+      const word = args.trim().toLowerCase()
+      if (word === '') return { tamed: s.tamed === 'on' ? 'off' : 'on' }
+      if (word === 'on' || word === 'off') return { tamed: word }
+      return 'Use: /prince-tame [on|off]'
+    },
+  },
+  {
+    name: 'prince-detail',
+    description: 'Detail: Short / Normal / Full (no argument steps to the next)',
+    argumentHint: '[short|normal|full]',
+    run: (args, s) => {
+      const word = args.trim().toLowerCase()
+      if (word === '') return { detail: nextOf(DETAILS, s.detail) }
+      const v = DETAIL_WORDS[word]
+      return v ? { detail: v } : 'Use: /prince-detail [short|normal|full]'
+    },
+  },
+  {
+    name: 'prince-creative',
+    description: 'Creative: A lot / Normal / Literal (no argument steps to the next)',
+    argumentHint: '[a-lot|normal|literal]',
+    run: (args, s) => {
+      const word = args.trim().toLowerCase()
+      if (word === '') return { creativity: nextOf(CREATIVITIES, s.creativity) }
+      const v = CREATIVE_WORDS[word]
+      return v ? { creativity: v } : 'Use: /prince-creative [a-lot|normal|literal]'
+    },
+  },
+  { name: 'prince', description: 'Show the current Prince modes and the commands', run: () => '' },
+]
+
+const HELP = COMMANDS.filter(c => c.name !== 'prince')
+  .map(c => `/${c.name}${c.argumentHint ? ' ' + c.argumentHint : ''} — ${c.description}`)
+  .join('\n')
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await update($, settings, () => DEFAULTS)
@@ -82,8 +151,25 @@ export const register: Register = on => {
     await update($, settings, () => s)
     await update($, sentSkills, () => [])
     await update($, sentStyle, () => styleKey(DEFAULTS))
+    for (const c of COMMANDS) {
+      await $.command.register({ name: c.name, description: c.description, immediate: true, ...(c.argumentHint ? { argumentHint: c.argumentHint } : {}) })
+    }
     return next(e)
   })
+
+  // The slash commands: the same changes the panel makes, answered as a line for you alone.
+  for (const c of COMMANDS) {
+    on('command.run', { command: c.name }, async ($, e) => {
+      const result = c.run(e.args, await read($, settings))
+      if (typeof result === 'string') {
+        const s = await read($, settings)
+        const text = result || `${statusLine(s)}\n\n${HELP}`
+        return { text, isTextDisplayOnly: true }
+      }
+      const s = await applySettings($, result)
+      return { text: statusLine(s), isTextDisplayOnly: true }
+    })
+  }
 
   // A compaction drops what was sent: send it again on the next message.
   on('session.compact', async ($, e, next) => {
@@ -133,9 +219,7 @@ export const register: Register = on => {
     const stack = (mine: NonNullable<typeof below>) => (below ? <Box flexDirection="column">{mine}{below}</Box> : mine)
 
     const set = async (patch: Partial<ModeSettings>) => {
-      const updated = { ...(await read($, settings)), ...patch } as ModeSettings
-      await update($, settings, () => updated)
-      await saveSettings($, updated)
+      await applySettings($, patch)
     }
     const tamedOn = s.tamed === 'on'
 
