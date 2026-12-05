@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Prince's conversation modes: developer, psychiatrist, machiavelli, tamed",
-    "version": "0.0.1"
+    "version": "0.0.2"
   },
   "plugins": [
     {

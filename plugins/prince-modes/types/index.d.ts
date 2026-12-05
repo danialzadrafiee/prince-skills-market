@@ -18,7 +18,6 @@ declare module 'claude-code' {
   interface PluginState {
     'prince-modes': {
       settings: ModeSettings
-      expanded: boolean
       sentSkills: SkillName[]
       sentStyle: string
     }

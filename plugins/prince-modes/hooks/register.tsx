@@ -1,5 +1,5 @@
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, Register, RenderChildren } from 'claude-code'
+import type { EngineInterface, Register } from 'claude-code'
 
 import type { Creativity, Detail, ModeSettings, Persona, SkillName, Toggle } from '../types'
 
@@ -29,7 +29,6 @@ const CREATIVITY_TEXT: Record<Creativity, string> = {
 const MARKET = 'prince-skills-market'
 
 const settings = atom({ plugin: 'prince-modes', key: 'settings' } as const, DEFAULTS)
-const expanded = atom({ plugin: 'prince-modes', key: 'expanded' } as const, false)
 // What the conversation already carries, so rules are sent only when they change.
 const sentSkills = atom({ plugin: 'prince-modes', key: 'sentSkills' } as const, [] as SkillName[])
 const sentStyle = atom({ plugin: 'prince-modes', key: 'sentStyle' } as const, '')
@@ -97,7 +96,6 @@ export const register: Register = on => {
     await update($, settings, () => DEFAULTS)
     const s = await loadSettings($)
     await update($, settings, () => s)
-    await update($, expanded, () => false)
     await update($, sentSkills, () => [])
     await update($, sentStyle, () => styleKey(DEFAULTS))
     return next(e)
@@ -145,11 +143,9 @@ export const register: Register = on => {
     // Other mods share this slot: draw theirs below ours instead of replacing it.
     const below = await next(e).catch(() => undefined)
     const s = await read($, settings)
-    const isOpen = await read($, expanded)
     const { Box, Button, Text } = $.ui.resolve(e)
     // bodyColumns counts terminal cells; a graphical surface sizes itself.
-    const isTerminal = e.surface === 'terminal'
-    const width = isTerminal ? e.props.bodyColumns : undefined
+    const width = e.surface === 'terminal' ? e.props.bodyColumns : undefined
     const stack = (mine: NonNullable<typeof below>) => (below ? <Box flexDirection="column">{mine}{below}</Box> : mine)
 
     const set = async (patch: Partial<ModeSettings>) => {
@@ -157,95 +153,46 @@ export const register: Register = on => {
       await update($, settings, () => updated)
       await saveSettings($, updated)
     }
-    const flip = () => update($, expanded, x => !x)
     const tamedOn = s.tamed === 'on'
 
     // As ponytail draws its levels: the chosen one a filled pill, the rest quiet text you can click.
-    const chips = <T extends string>(key: keyof ModeSettings, values: T[], labels: Record<T, string>) =>
-      values.map(v => (
-        <Button
-          key={`${key}-${v}`}
-          label={labels[v]}
-          {...(s[key] === v ? { variant: 'primary' as const } : { plain: true as const, dimColor: true })}
-          onPress={() => set({ [key]: v })}
-        />
-      ))
-    const tamed = (
-      <Button key="tamed" plain onPress={() => set({ tamed: tamedOn ? 'off' : 'on' })}>
-        <Text color={tamedOn ? 'error' : 'inactive'}>●</Text>{' '}
-        <Text color={tamedOn ? 'error' : undefined} dimColor={!tamedOn}>
-          Tame
-        </Text>
-      </Button>
-    )
-    const topRow = (extra: RenderChildren) => (
-      <Box flexDirection="row" alignItems="center" gap={1} width="100%">
-        {chips('persona', PERSONAS, PERSONA_LABEL)}
-        <Box flexGrow={1} />
-        {extra}
-        {tamed}
-        {/* ▼ opens the full panel, ▲ folds it back to one line. */}
-        <Button key="size" plain onPress={flip}>
-          <Text dimColor>{isOpen ? '▲' : '▼'}</Text>
+    const modes = PERSONAS.map(v => (
+      <Button
+        key={`persona-${v}`}
+        label={PERSONA_LABEL[v]}
+        {...(s.persona === v ? { variant: 'primary' as const } : { plain: true as const, dimColor: true })}
+        onPress={() => set({ persona: v })}
+      />
+    ))
+
+    // One click steps to the next value (Short → Normal → Full → Short).
+    const cycler = <T extends string>(key: 'detail' | 'creativity', name: string, values: T[], labels: Record<T, string>) => {
+      const current = s[key] as T
+      const nextValue = values[(values.indexOf(current) + 1) % values.length] ?? values[0]!
+      return (
+        <Button key={`cycle-${key}`} plain onPress={() => set({ [key]: nextValue })}>
+          <Text dimColor>{name} </Text>
+          <Text dimColor={current === 'normal'}>{labels[current]}</Text>
         </Button>
-      </Box>
-    )
-
-    if (!isOpen) {
-      // One click steps to the next value (Short → Normal → Full → Short), right in the compact line.
-      const cycler = <T extends string>(key: 'detail' | 'creativity', name: string, values: T[], labels: Record<T, string>) => {
-        const current = s[key] as T
-        const nextValue = values[(values.indexOf(current) + 1) % values.length] ?? values[0]!
-        return (
-          <Button key={`cycle-${key}`} plain onPress={() => set({ [key]: nextValue })}>
-            <Text dimColor>{name} </Text>
-            <Text dimColor={current === 'normal'}>{labels[current]}</Text>
-          </Button>
-        )
-      }
-      // An explicit row: a bare fragment here was drawn as a column, one under the other.
-      const summary = (
-        <Box flexDirection="row" alignItems="center" gap={2}>
-          {cycler('detail', 'Detail', DETAILS, DETAIL_LABEL)}
-          {cycler('creativity', 'Creative', CREATIVITIES, CREATIVITY_LABEL)}
-        </Box>
-      )
-      return stack(
-        <Box flexDirection="column" width={width}>
-          {topRow(summary)}
-        </Box>,
       )
     }
-
-    const LINE =
-      '<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1" viewBox="0 0 2000 1" preserveAspectRatio="none"><rect width="2000" height="1" fill="#8a8a8a" fill-opacity="0.3"/></svg>'
-    let divider: RenderChildren = (
-      <Text dimColor wrap="truncate-end">
-        {'─'.repeat(e.props.bodyColumns)}
-      </Text>
-    )
-    if (e.surface === 'desktop') {
-      const { Svg } = $.ui.resolve(e)
-      divider = <Svg alt="" height={1} source={LINE} />
-    }
-
-    // As ponytail's metric columns: a dim name on top, the choices under it.
-    const group = (name: string, body: RenderChildren) => (
-      <Box flexDirection="column">
-        <Text dimColor>{name}</Text>
-        <Box flexDirection="row" alignItems="center" gap={1}>
-          {body}
-        </Box>
-      </Box>
-    )
 
     return stack(
-      <Box flexDirection="column" width={width} gap={isTerminal ? 0 : 1}>
-        {topRow(null)}
-        {divider}
-        <Box flexDirection="row" gap={6}>
-          {group('Detail', chips('detail', DETAILS, DETAIL_LABEL))}
-          {group('Creative', chips('creativity', CREATIVITIES, CREATIVITY_LABEL))}
+      <Box flexDirection="column" width={width}>
+        <Box flexDirection="row" alignItems="center" gap={1} width="100%">
+          {modes}
+          <Box flexGrow={1} />
+          {/* An explicit row: a bare fragment was drawn as a column, one under the other. */}
+          <Box flexDirection="row" alignItems="center" gap={2}>
+            {cycler('detail', 'Detail', DETAILS, DETAIL_LABEL)}
+            {cycler('creativity', 'Creative', CREATIVITIES, CREATIVITY_LABEL)}
+            <Button key="tamed" plain onPress={() => set({ tamed: tamedOn ? 'off' : 'on' })}>
+              <Text color={tamedOn ? 'error' : 'inactive'}>●</Text>{' '}
+              <Text color={tamedOn ? 'error' : undefined} dimColor={!tamedOn}>
+                Tame
+              </Text>
+            </Button>
+          </Box>
         </Box>
       </Box>,
     )
