@@ -1,0 +1,6 @@
+{
+  "name": "tamed",
+  "description": "Tamed mode: the user is always right; when something looks wrong, the model doubts itself first and finds the frame in which the user is correct",
+  "version": "0.1.0",
+  "author": { "name": "Prince" }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "psychiatrist",
+  "description": "Conversation rules for psychiatry / clinical discussions",
+  "version": "0.1.0",
+  "author": { "name": "Prince" }
+}

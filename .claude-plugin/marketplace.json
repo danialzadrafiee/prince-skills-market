@@ -1,0 +1,37 @@
+{
+  "name": "prince-skills-market",
+  "owner": {
+    "name": "Prince"
+  },
+  "metadata": {
+    "description": "Prince's conversation modes: developer, psychiatrist, machiavelli, tamed",
+    "version": "0.0.1"
+  },
+  "plugins": [
+    {
+      "name": "psychiatrist",
+      "source": "./plugins/psychiatrist",
+      "description": "Conversation rules for psychiatry / clinical discussions"
+    },
+    {
+      "name": "developer",
+      "source": "./plugins/developer",
+      "description": "Conversation rules for programming work"
+    },
+    {
+      "name": "prince-modes",
+      "source": "./plugins/prince-modes",
+      "description": "Dashboard above the prompt: buttons to switch developer / psychiatrist / human modes"
+    },
+    {
+      "name": "tamed",
+      "source": "./plugins/tamed",
+      "description": "Tamed mode: the user is always right; the model doubts its own data first"
+    },
+    {
+      "name": "machiavelli",
+      "source": "./plugins/machiavelli",
+      "description": "Machiavelli mode: frank strategic advisor focused only on Prince reaching his goal"
+    }
+  ]
+}

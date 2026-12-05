@@ -1,0 +1,6 @@
+{
+  "name": "prince-modes",
+  "version": "0.1.0",
+  "description": "Mode dashboard: buttons above the prompt to switch developer / psychiatrist / human modes",
+  "types": "./types/index.d.ts"
+}
