@@ -26,8 +26,6 @@ const CREATIVITY_TEXT: Record<Creativity, string> = {
   off: 'Creativity off: answer exactly what was asked and nothing else. No extra ideas, no suggestions, no follow-up offers, no tangents, no closing remarks. Not one word beyond the answer.',
 }
 
-const MARKET = 'prince-skills-market'
-
 const settings = atom({ plugin: 'prince-modes', key: 'settings' } as const, DEFAULTS)
 // What the conversation already carries, so rules are sent only when they change.
 const sentSkills = atom({ plugin: 'prince-modes', key: 'sentSkills' } as const, [] as SkillName[])
@@ -62,24 +60,10 @@ function activeSkills(s: ModeSettings): SkillName[] {
   return out
 }
 
-// Finds a skill's SKILL.md: the installed copy from the marketplace (newest version),
-// else the marketplace source folder while developing.
+// Each mode's rules are a skill shipped inside this plugin: skills/<name>/SKILL.md.
 async function skillText($: EngineInterface, skill: SkillName): Promise<string | undefined> {
-  const h = await home($)
-  const cached = `${h}/.claude/plugins/cache/${MARKET}/${skill}`
-  const versions = (await $.fs.list(cached).catch(() => []))
-    .filter(d => d.kind === 'dir')
-    .map(d => d.name)
-    .sort()
-  const candidates = [
-    ...versions.reverse().map(v => `${cached}/${v}/skills/${skill}/SKILL.md`),
-    `${h}/projects/${MARKET}/plugins/${skill}/skills/${skill}/SKILL.md`,
-  ]
-  for (const file of candidates) {
-    const text = await $.fs.read(file).catch(() => undefined)
-    if (typeof text === 'string') return text.replace(/^---\n[\s\S]*?\n---\n/, '').trim()
-  }
-  return undefined
+  const text = await $.fs.read(`${$.plugin.root}/skills/${skill}/SKILL.md`).catch(() => undefined)
+  return typeof text === 'string' ? text.replace(/^---\n[\s\S]*?\n---\n/, '').trim() : undefined
 }
 
 const styleKey = (s: ModeSettings) => `${s.detail}/${s.creativity}`
@@ -127,7 +111,7 @@ export const register: Register = on => {
       context.push(
         text
           ? `# ${name} mode is ON — follow these rules from now on, until told the mode is off\n\n${text}`
-          : `# ${name} mode is ON — load the \`${name}:${name}\` skill now and follow it from now on.`,
+          : `# ${name} mode is ON — load the \`prince-modes:${name}\` skill now and follow it from now on.`,
       )
     }
     if (styleKey(s) !== lastStyle) context.push(styleText(s))

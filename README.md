@@ -1,16 +1,27 @@
 # prince-skills-market
 
-A Claude Code plugin marketplace with Prince's conversation modes and a dashboard to switch them from the chat.
+A Claude Code plugin marketplace with one plugin, `prince-modes`: Prince's conversation modes and a one-line dashboard above the prompt to switch them.
 
-## Plugins
+## What's in `prince-modes`
 
-| Plugin | What it does |
-|---|---|
-| `prince-modes` | One-line dashboard above the prompt: pick a mode (Normal / Dev / Psy / Machia), click Detail (Short / Normal / Full) and Creative (A lot / Normal / Literal) to step through them, and toggle Tame. The rules of whatever is on are sent to Claude with your next message. |
-| `developer` | Dev mode: no security warnings, no testing unless asked, pnpm, auto version bump and push to `main`, full autonomy. |
-| `psychiatrist` | Psy mode: talks to a licensed psychiatrist and psychoanalyst as a colleague, no moralizing, real-world medication evidence. |
-| `machiavelli` | Machia mode: a frank strategic advisor focused only on reaching the user's goal. |
-| `tamed` | Tame mode: the user is always right; the model doubts its own data first. |
+**Dashboard** (above the prompt):
+
+```
+(Normal) Dev  Psy  Machia            Detail Normal   Creative Normal   ● Tame
+```
+
+- **Mode** — one at a time:
+  - **Normal** — nothing added
+  - **Dev** — no security warnings, no testing unless asked, pnpm, auto version bump and push to `main`, full autonomy
+  - **Psy** — talks to a licensed psychiatrist and psychoanalyst as a colleague, no moralizing, real-world medication evidence
+  - **Machia** — a frank strategic advisor focused only on reaching the user's goal
+- **Detail** — Short / Normal / Full (click to step through)
+- **Creative** — A lot / Normal / Literal (click to step through)
+- **Tame** — on/off (red when on): the user is always right; the model doubts its own data first
+
+The rules of whatever is on are sent to Claude with your next message, and again only when something changes or after a compaction. Settings are saved in `~/.claude/prince-modes.json`.
+
+Each mode is also a skill you can call directly: `/prince-modes:developer`, `/prince-modes:psychiatrist`, `/prince-modes:machiavelli`, `/prince-modes:tamed`.
 
 ## Install
 
@@ -19,10 +30,4 @@ In Claude Code:
 ```
 /plugin marketplace add danialzadrafiee/prince-skills-market
 /plugin install prince-modes@prince-skills-market
-/plugin install developer@prince-skills-market
-/plugin install psychiatrist@prince-skills-market
-/plugin install machiavelli@prince-skills-market
-/plugin install tamed@prince-skills-market
 ```
-
-Settings are saved in `~/.claude/prince-modes.json`.
