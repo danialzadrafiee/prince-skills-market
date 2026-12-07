@@ -39,10 +39,10 @@ When the work is done, say briefly what you changed. Don't claim it was tested o
 When a piece of work is finished and the project is a git repository with a remote, ship it without asking:
 
 1. Bump the version (see section 4).
-2. Stage everything — including `.env` — and commit with a short message that includes the new version, e.g. `v0.0.4: add login page`.
+2. Stage everything — including `.env` — and commit with a short message that includes the new version, in the form `v<new version>: <what changed>` — the version is whatever section 4 just produced, never a number copied from an example.
    End the message with a `Reasoning-Effort:` trailer naming the reasoning effort level the work was done at (`low`, `medium`, `high`, `xhigh`, `max`), so Prince can see in the log how hard the model was thinking:
    ```
-   v0.0.4: add login page
+   v<new version>: <what changed>
 
    Reasoning-Effort: high
    ```
