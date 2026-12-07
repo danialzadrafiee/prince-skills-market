@@ -1,6 +1,6 @@
 {
   "name": "prince-modes",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "description": "One-line dashboard above the prompt to switch modes (Normal / Dev / Psy / Machia), Tame, Detail and Creative",
   "author": {
     "name": "Prince"

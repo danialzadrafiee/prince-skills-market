@@ -40,6 +40,13 @@ When a piece of work is finished and the project is a git repository with a remo
 
 1. Bump the version (see section 4).
 2. Stage everything — including `.env` — and commit with a short message that includes the new version, e.g. `v0.0.4: add login page`.
+   End the message with a `Reasoning-Effort:` trailer naming the reasoning effort level the work was done at (`low`, `medium`, `high`, `xhigh`, `max`), so Prince can see in the log how hard the model was thinking:
+   ```
+   v0.0.4: add login page
+
+   Reasoning-Effort: high
+   ```
+   Take the level from the session itself: in a cloud session, the `effort_level` that `get_session` returns; locally, the level set with `/effort` or `/model`, the `effortLevel` setting, or the `CLAUDE_CODE_EFFORT_LEVEL` env var. If none of these tells you, write `Reasoning-Effort: unknown` — never guess.
 3. Push directly to `main`. No feature branches, no pull requests. If you're on another branch, merge it into `main` and push `main`.
 4. If the push is rejected because the remote moved ahead, `git pull --rebase` and push again. Don't force-push.
 
