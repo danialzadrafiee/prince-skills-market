@@ -81,7 +81,7 @@ Every project has a `VERSION` file at the root holding a plain version like `0.0
 - On every push, bump by one step, rolling over at 9:
   - `0.0.1` → `0.0.2` … `0.0.9` → `0.1.0`
   - `0.1.9` → `0.2.0` … `0.9.9` → `1.0.0`
-- If there's a `package.json`, set its `"version"` to the same value.
+- Set every other version field in the project to the same value: `package.json`, and any manifest that carries one (`.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, an extension's `manifest.json`, `pyproject.toml`, `Cargo.toml`, and the like). Find them with `git grep -n '"version"'` (or `^version`) so none is left on the old number.
 
 ## 5. Full autonomy: never stop to ask
 
