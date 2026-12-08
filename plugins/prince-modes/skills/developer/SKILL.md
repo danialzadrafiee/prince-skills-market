@@ -39,7 +39,7 @@ When the work is done, say briefly what you changed. Don't claim it was tested o
 - Work on `main`: `git fetch origin main && git checkout main && git merge --ff-only origin/main`.
 - Commit when the work is done: `v<new version>: <what changed>`, ending with `Reasoning-Effort: <level>` from `get_session`, read right before committing (`unknown` if you can't get it).
 - Check `echo $CLAUDE_CODE_REMOTE_ENVIRONMENT_TYPE`:
-  - Starts with `cloud`: before the first push, ask Prince once for permission to push to `main`. Once he gives it, push every commit to `main` for the rest of the session without asking again.
+  - Starts with `cloud`: your first reply is exactly `پوش روی main؟` and nothing else, before any other command, edit or commit. Once he says yes, do the work and push every commit to `main` for the rest of the session without asking again.
   - Anything else (empty included): push every commit to `main` without asking.
 - Never push the `claude/...` branch or any other branch, and never open a pull request.
 
