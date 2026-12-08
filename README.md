@@ -19,7 +19,7 @@ A Claude Code plugin marketplace with one plugin, `prince-modes`: Prince's conve
 - **Creative** — A lot / Normal / Literal (click to step through)
 - **Tame** — on/off (red when on): the user is always right; the model doubts its own data first
 
-The rules of whatever is on are sent to Claude with your next message, and again only when something changes or after a compaction. Settings are saved in `~/.claude/prince-modes.json`.
+A cloud session or a git project always opens in **Dev**, whatever mode was saved last. The rules of whatever is on are sent to Claude with your next message, and again only when something changes or after a compaction. Settings are saved in `~/.claude/prince-modes.json`.
 
 **Slash commands** (same as the panel buttons, work mid-turn too):
 

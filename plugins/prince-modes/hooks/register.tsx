@@ -42,15 +42,17 @@ async function loadSettings($: EngineInterface): Promise<ModeSettings> {
   try {
     s = JSON.parse(await $.fs.read(await configFile($)))
   } catch {}
-  // No saved choice yet (a fresh cloud container): a git project starts in Dev mode.
-  let fallback: Persona = DEFAULTS.persona
-  if (!s) {
-    s = {}
-    const isRepo = await $.session.cwd().then(dir => $.fs.exists(`${dir}/.git`)).catch(() => false)
-    if (isRepo) fallback = 'developer'
-  }
+  if (!s) s = {}
+  // A cloud session or a git project always starts in Dev mode, whatever mode was saved last:
+  // the saved file is shared by every session, so a Normal picked elsewhere must not carry over.
+  // Picking another mode in the session still works; it just isn't the starting point here.
+  const isCloud = (await Promise.resolve($.env.get('CLAUDE_CODE_REMOTE')).catch(() => undefined)) === 'true'
+  const isRepo =
+    isCloud ||
+    (await $.session.cwd().then(dir => $.fs.exists(`${dir}/.git`)).catch(() => false)) ||
+    (await Promise.resolve($.env.get('PWD')).then(dir => (dir ? $.fs.exists(`${dir}/.git`) : false)).catch(() => false))
   return {
-    persona: pick(PERSONAS, s.persona, fallback),
+    persona: isRepo ? 'developer' : pick(PERSONAS, s.persona, DEFAULTS.persona),
     tamed: pick(TOGGLE, s.tamed, DEFAULTS.tamed),
     detail: pick(DETAILS, s.detail, DEFAULTS.detail),
     creativity: pick(CREATIVITIES, s.creativity, DEFAULTS.creativity),
