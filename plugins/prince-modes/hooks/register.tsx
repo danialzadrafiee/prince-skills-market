@@ -38,12 +38,19 @@ const pick = <T extends string>(allowed: T[], value: unknown, fallback: T): T =>
   allowed.includes(value as T) ? (value as T) : fallback
 
 async function loadSettings($: EngineInterface): Promise<ModeSettings> {
-  let s: Record<string, any> = {}
+  let s: Record<string, any> | undefined
   try {
     s = JSON.parse(await $.fs.read(await configFile($)))
   } catch {}
+  // No saved choice yet (a fresh cloud container): a git project starts in Dev mode.
+  let fallback: Persona = DEFAULTS.persona
+  if (!s) {
+    s = {}
+    const isRepo = await $.session.cwd().then(dir => $.fs.exists(`${dir}/.git`)).catch(() => false)
+    if (isRepo) fallback = 'developer'
+  }
   return {
-    persona: pick(PERSONAS, s.persona, DEFAULTS.persona),
+    persona: pick(PERSONAS, s.persona, fallback),
     tamed: pick(TOGGLE, s.tamed, DEFAULTS.tamed),
     detail: pick(DETAILS, s.detail, DEFAULTS.detail),
     creativity: pick(CREATIVITIES, s.creativity, DEFAULTS.creativity),
