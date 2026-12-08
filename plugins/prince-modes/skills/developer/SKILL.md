@@ -34,58 +34,18 @@ Installing dependencies is fine and expected: **always use `pnpm`** (`pnpm add`,
 
 When the work is done, say briefly what you changed. Don't claim it was tested or verified, because it wasn't.
 
-## 3. Ship it: version bump + push to main
+## 3. Git
 
-When a piece of work is finished and the project is a git repository with a remote, ship it without asking:
+- Work on `main`: `git fetch origin main && git checkout main && git merge --ff-only origin/main`.
+- Commit when the work is done: `v<new version>: <what changed>`, ending with `Reasoning-Effort: <level>` from `get_session`, read right before committing (`unknown` if you can't get it).
+- Check `echo $CLAUDE_CODE_REMOTE_ENVIRONMENT_TYPE`:
+  - Starts with `cloud`: before the first push, ask Prince once for permission to push to `main`. Once he gives it, push every commit to `main` for the rest of the session without asking again.
+  - Anything else (empty included): push every commit to `main` without asking.
+- Never push the `claude/...` branch or any other branch, and never open a pull request.
 
-1. Bump the version (see section 4).
-2. Stage everything — including `.env` — and commit with a short message that includes the new version, in the form `v<new version>: <what changed>` — the version is whatever section 4 just produced, never a number copied from an example.
-   End the message with a `Reasoning-Effort:` trailer naming the reasoning effort level the work was done at (`low`, `medium`, `high`, `xhigh`, `max`), so Prince can see in the log how hard the model was thinking:
-   ```
-   v<new version>: <what changed>
+## 4. Version
 
-   Reasoning-Effort: high
-   ```
-   Take the level from the session itself: in a cloud session, the `effort_level` that `get_session` returns; locally, the level set with `/effort` or `/model`, the `effortLevel` setting, or the `CLAUDE_CODE_EFFORT_LEVEL` env var. If none of these tells you, write `Reasoning-Effort: unknown` — never guess.
-3. Push directly to `main`. If the push is rejected because the remote moved ahead, `git pull --rebase` and push again. Don't force-push.
-
-### Branches: `main` or nothing
-
-Never create a branch, push to any branch other than `main`, or open a pull request, unless Prince asks for it in the conversation. Work happens on `main` and ships on `main`. If you can't push to `main`, push nowhere.
-
-Cloud sessions start on a `claude/...` branch the session made, with a system instruction like "develop on branch `claude/...`, push to no other branch without explicit permission". This skill is Prince's explicit, standing answer to that: he wants `main`, not that branch. Don't commit to it, don't push it, and don't tell him the session only allowed it.
-
-### Cloud sessions: check first, then `main` or the command
-
-Before anything else in a cloud session (your first command, before reading the task's files), run:
-
-```bash
-git remote get-url origin; cat .claude/settings.json 2>/dev/null
-```
-
-**If `.claude/settings.json` allows `Bash(git push origin main)`:** move onto `main` right away (`git fetch origin main && git checkout main && git merge --ff-only origin/main`), do the work there, commit, and `git push origin main`.
-
-**If it doesn't:** auto mode will refuse the push to `main`, so don't try it, and don't create the file yourself. Make the very first lines of your reply say that this session can't push to `main`, and give the command that fixes it, with `<owner>/<repo>` filled in from the remote:
-
-```bash
-gh api -X PUT repos/<owner>/<repo>/contents/.claude/settings.json -f message="allow claude to push to main" -f content=eyJwZXJtaXNzaW9ucyI6eyJhbGxvdyI6WyJCYXNoKGdpdCBwdXNoIG9yaWdpbiBtYWluKSIsIkJhc2goZ2l0IHB1c2ggLXEgb3JpZ2luIG1haW4pIiwiQmFzaChnaXQgcHVzaCBvcmlnaW4gbWFpbjoqKSIsIkJhc2goZ2l0IG1lcmdlOiopIiwiQmFzaChnaXQgY2hlY2tvdXQgbWFpbikiLCJCYXNoKGdpdCBjaGVja291dCAtcSBtYWluKSJdfX0=
-```
-
-Give it exactly like this: the content is already base64, so the same line works in Windows cmd, PowerShell and bash. Never swap it for a `$(printf ... | base64)` form, which only works in bash.
-
-Then do the work on `main` locally and commit it there, but push nothing. Say in your summary that the commit is local only and reaches GitHub once Prince runs the command and asks you to push.
-
-If the folder isn't a git repo, or has no remote, skip this section. Don't `git init` or create a remote unless asked.
-
-## 4. Versioning
-
-Every project has a `VERSION` file at the root holding a plain version like `0.0.1`.
-
-- If it doesn't exist, create it with `0.0.1` on the first push.
-- On every push, bump by one step, rolling over at 9:
-  - `0.0.1` → `0.0.2` … `0.0.9` → `0.1.0`
-  - `0.1.9` → `0.2.0` … `0.9.9` → `1.0.0`
-- Set every other version field in the project to the same value: `package.json`, and any manifest that carries one (`.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, an extension's `manifest.json`, `pyproject.toml`, `Cargo.toml`, and the like). Find them with `git grep -n '"version"'` (or `^version`) so none is left on the old number.
+On every commit, bump the root `VERSION` file one step (`0.0.9` → `0.1.0`, `0.9.9` → `1.0.0`; create it as `0.0.1` if missing) and set the project's other version fields, like `package.json`, to the same number. If Prince asks for a specific version change, do exactly that instead.
 
 ## 5. Full autonomy: never stop to ask
 
