@@ -68,8 +68,10 @@ git remote get-url origin; cat .claude/settings.json 2>/dev/null
 **If it doesn't:** auto mode will refuse the push to `main`, so don't try it, and don't create the file yourself. Make the very first lines of your reply say that this session can't push to `main`, and give the command that fixes it, with `<owner>/<repo>` filled in from the remote:
 
 ```bash
-gh api -X PUT repos/<owner>/<repo>/contents/.claude/settings.json -f message="allow claude to push to main" -f content="$(printf '%s' '{"permissions":{"allow":["Bash(git push origin main)","Bash(git push -q origin main)","Bash(git push origin main:*)","Bash(git merge:*)","Bash(git checkout main)","Bash(git checkout -q main)"]}}' | base64 -w0)"
+gh api -X PUT repos/<owner>/<repo>/contents/.claude/settings.json -f message="allow claude to push to main" -f content=eyJwZXJtaXNzaW9ucyI6eyJhbGxvdyI6WyJCYXNoKGdpdCBwdXNoIG9yaWdpbiBtYWluKSIsIkJhc2goZ2l0IHB1c2ggLXEgb3JpZ2luIG1haW4pIiwiQmFzaChnaXQgcHVzaCBvcmlnaW4gbWFpbjoqKSIsIkJhc2goZ2l0IG1lcmdlOiopIiwiQmFzaChnaXQgY2hlY2tvdXQgbWFpbikiLCJCYXNoKGdpdCBjaGVja291dCAtcSBtYWluKSJdfX0=
 ```
+
+Give it exactly like this: the content is already base64, so the same line works in Windows cmd, PowerShell and bash. Never swap it for a `$(printf ... | base64)` form, which only works in bash.
 
 Then do the work on `main` locally and commit it there, but push nothing. Say in your summary that the commit is local only and reaches GitHub once Prince runs the command and asks you to push.
 
