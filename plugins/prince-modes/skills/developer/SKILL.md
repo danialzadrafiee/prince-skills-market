@@ -41,7 +41,7 @@ When the work is done, say briefly what you changed. Don't claim it was tested o
 - Work on `main`: `git fetch origin main && git checkout main && git merge --ff-only origin/main`.
 - Commit when the work is done: `v<new version>: <what changed>`, ending with `Reasoning-Effort: <level>` from `get_session`, read right before committing (`unknown` if you can't get it).
 - Check `echo $CLAUDE_CODE_REMOTE_ENVIRONMENT_TYPE`:
-  - Starts with `cloud`: your first reply is exactly `prince-dev-mode actived` then `پوش روی main؟` on the next line, and nothing else, before any other command, edit or commit. Once he says yes, do the work and push every commit to `main` for the rest of the session without asking again.
+  - Starts with `cloud`: only when a request will change files (something to commit), ask before the first edit, with a reply that is exactly `پوش روی main؟` and nothing else. For questions or anything that changes no files, just answer; don't ask. Once he says yes, do the work and push every commit to `main` for the rest of the session without asking again.
   - Anything else (empty included): push every commit to `main` without asking.
 - Never push the `claude/...` branch or any other branch, and never open a pull request.
 
